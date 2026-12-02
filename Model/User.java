@@ -11,6 +11,7 @@ public class User {
         this.email = email;
     }
 
+<<<<<<< Updated upstream
     public void submitReport() {
         System.out.println(name + " membuat laporan.");
     }
@@ -19,6 +20,8 @@ public class User {
         System.out.println("Melihat daftar laporan.");
     }
 
+=======
+>>>>>>> Stashed changes
     public int getUserId() {
         return userId;
     }
@@ -30,4 +33,8 @@ public class User {
     public String getEmail() {
         return email;
     }
+<<<<<<< Updated upstream
 }
+=======
+}
+>>>>>>> Stashed changes
