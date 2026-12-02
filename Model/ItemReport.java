@@ -3,12 +3,12 @@ package Model;
 public abstract class ItemReport {
     private int reportId;
     private String namaItem;
-    private kategoriItem kategori;
+    private KategoriItem kategori;
     private String location;
     private String date;
     private String status;
 
-    public ItemReport(int reportId, String namaItem, kategoriItem kategori, String location, String date) {
+    public ItemReport(int reportId, String namaItem, KategoriItem kategori, String location, String date) {
         this.reportId = reportId;
         this.namaItem = namaItem;
         this.kategori = kategori;
@@ -25,7 +25,7 @@ public abstract class ItemReport {
         return namaItem;
     }
 
-    public kategoriItem getKategori() {
+    public KategoriItem getKategori() {
         return kategori;
     }
 
