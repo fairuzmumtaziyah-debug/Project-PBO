@@ -1,18 +1,19 @@
 package Model;
-public class ItemReport {
+
+public abstract class ItemReport {
     private int reportId;
-    private String itemName;
-    private String category;
+    private String namaItem;
+    private kategoriItem kategori;
     private String location;
     private String date;
     private String status;
 
-    public ItemReport(int reportId, String itemName, String category, String location, String date) {
+    public ItemReport(int reportId, String namaItem, kategoriItem kategori, String location, String date) {
         this.reportId = reportId;
-        this.itemName = itemName;
-        this.category = category;
+        this.namaItem = namaItem;
+        this.kategori = kategori;
         this.location = location;
         this.date = date;
-        this.status = "Pending";
+        this.status = "Menunggu";
     }
 }
