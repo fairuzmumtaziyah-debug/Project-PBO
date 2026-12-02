@@ -3,8 +3,8 @@ public class FoundReport extends ItemReport {
     private String foundDate;
     private String storageLocation;
 
-    public FoundReport(int id, String itemName, String category, String location, String date, String foundDate, String storageLocation) {
-        super(id, itemName, category, location, date);
+    public FoundReport(int id, String namaItem, KategoriItem kategori, String location, String date, String foundDate, String storageLocation) {
+        super(id, namaItem, kategori, location, date);
         this.foundDate = foundDate;
         this.storageLocation = storageLocation;
     }   
