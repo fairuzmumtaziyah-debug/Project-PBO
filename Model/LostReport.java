@@ -18,4 +18,9 @@ public class LostReport extends ItemReport {
     public String getDescription() {
         return description;
     }
+
+    @Override
+    public String getReportDetails() {
+        return "Barang Hilang: " + getNamaItem() + ", Lokasi: " + getLocation() + ", Terakhir Dilihat: " + lastSeenDate + ", Deskripsi: " + description; 
+    }
 }
