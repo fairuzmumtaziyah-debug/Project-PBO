@@ -11,7 +11,19 @@ public class Notifikasi {
         this.date = date;
     }
 
+    public int getNotifikasiId() {
+        return notifikasiId;
+    }
+
+    public String getPesan() {
+        return pesan;
+    }
+
+    public String getDate() {
+        return date;
+    }
+
     public void sendNotifikasi() {
-        System.out.println("NOTIFIKASI: " + pesan + " pada tanggal " + date);
+        System.out.println("Notifikasi: " + pesan);
     }
 }
