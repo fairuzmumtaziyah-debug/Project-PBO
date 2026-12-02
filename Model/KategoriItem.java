@@ -8,7 +8,15 @@ public class KategoriItem {
         this.kategoriNama = kategoriNama;
     }
 
+    public int getKategoriId() {
+        return kategoriId;
+    }
+
     public String getKategoriNama() {
         return kategoriNama;
+    }
+
+    public void setKategoriNama(String kategoriNama) {
+        this.kategoriNama = kategoriNama;
     }
 }
