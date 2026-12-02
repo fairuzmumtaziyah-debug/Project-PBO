@@ -1,10 +1,19 @@
 package Model;
 
-public class Admin extends User {
+public class Admin implements Verifiable {
     private int adminId;
+    private String name;
 
-    public Admin(int adminId, String name, String email) {
-        super(adminId, name, email);
+    public Admin(int adminId, String name) {
         this.adminId = adminId;
+        this.name = name;
+    }
+
+    public int getAdminId() {
+        return adminId;
+    }
+    
+    public String getName() {
+        return name;
     }
 }
