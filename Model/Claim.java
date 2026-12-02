@@ -14,4 +14,32 @@ public class Claim {
         this.foundReport = foundReport;
         this.claimStatus = "Menunggu";
     }
+
+    public int getClaimId() {
+        return claimId;
+    }
+
+    public String getClaimDate() {
+        return claimDate;
+    }
+
+    public String getClaimStatus() {
+        return claimStatus;
+    }
+
+    public User getUser() {
+        return user;
+    }
+
+    public FoundReport getFoundReport() {
+        return foundReport;
+    }
+
+    public void submitClaim() {
+        this.claimStatus = "Menunggu";
+    }
+
+    public void updateClaimStatus(String status) {
+        this.claimStatus = status;
+    }
 }
