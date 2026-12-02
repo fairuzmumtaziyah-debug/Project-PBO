@@ -16,4 +16,34 @@ public abstract class ItemReport {
         this.date = date;
         this.status = "Menunggu";
     }
+
+    public int getReportId() {
+        return reportId;
+    }
+
+    public String getNamaItem() {
+        return namaItem;
+    }
+
+    public kategoriItem getKategori() {
+        return kategori;
+    }
+
+    public String getLocation() {
+        return location;
+    }
+
+    public String getDate() {
+        return date;
+    }
+
+    public String getStatus() {
+        return status;
+    }
+
+    public void updateStatus(String status) {
+        this.status = status;
+    }
+
+    public abstract String getReportDetails();
 }
