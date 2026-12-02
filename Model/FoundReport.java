@@ -16,4 +16,9 @@ public class FoundReport extends ItemReport {
     public String getStorageLocation() {
         return storageLocation;
     }
+
+    @Override
+    public String getReportDetails() {
+        return "Barang Ditemukan: " + getNamaItem() + ", Lokasi: " + getLocation() + ", Tanggal Ditemukan: " + foundDate + ", Disimpan di: " + storageLocation;
+    }
 }
