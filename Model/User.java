@@ -7,7 +7,7 @@ public class User {
     private String name;
     private String email;
 
-    private ArrayList<ItemReport> itemReports;
+    private ArrayList<ItemReport> reports;
 
     public User(int userId, String name, String email) {
         this.userId = userId;
