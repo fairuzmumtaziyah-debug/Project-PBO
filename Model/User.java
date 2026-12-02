@@ -13,6 +13,26 @@ public class User {
         this.userId = userId;
         this.name = name;
         this.email = email;
-        this.itemReports = new ArrayList<>();
+        this.reports = new ArrayList<>();
+    }
+
+    public int getUserId() {
+        return userId;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
+    public void submitReport(ItemReport report) {
+        reports.add(report);
+    }
+
+    public ArrayList<ItemReport> viewReports() {
+        return reports;
     }
 }
