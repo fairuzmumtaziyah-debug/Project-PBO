@@ -8,4 +8,12 @@ public class FoundReport extends ItemReport {
         this.foundDate = foundDate;
         this.storageLocation = storageLocation;
     }   
+
+    public String getFoundDate() {
+        return foundDate;
+    }
+
+    public String getStorageLocation() {
+        return storageLocation;
+    }
 }
