@@ -1,5 +1,5 @@
 package Model;
 
-public class Verifiable {
-    
+public interface Verifiable {
+    void verifyClaim(Claim claim, boolean approved);
 }
