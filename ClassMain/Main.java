@@ -1,6 +1,6 @@
 package ClassMain;
 
-import model.*;
+import Model.*;
 
 public class Main {
     public static void main(String[] args) {
@@ -8,9 +8,9 @@ public class Main {
         System.out.println(" LOST & FOUND MANAGEMENT SYSTEM ");
         System.out.println("=======================================");
 
-        KategoriItem kategori = new KategoriItem("C01", "Elektronik");
+        KategoriItem kategori = new KategoriItem(1, "Elektronik");
 
-        LostReport lostReport = new LostReport("R001", "Laptop LOQ",kategori, "Gedung Desar", "03-12-2026", "03-12-2026", "Laptop berwarna abu-abu");
+        LostReport lostReport = new LostReport(101, "Laptop LOQ",kategori , "Gedung Desar", "03-12-2026", "03-12-2026", "Laptop berwarna abu-abu");
 
     System.out.println("\nDetail Laporan: ");
     System.out.println(lostReport.getReportDetails());
