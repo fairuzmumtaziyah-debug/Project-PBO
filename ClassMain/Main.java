@@ -1,4 +1,4 @@
-package ClassMain;
+package Main;
 
 import Model.*;
 
@@ -11,9 +11,11 @@ public class Main {
         KategoriItem kategori = new KategoriItem(1, "Elektronik");
 
         LostReport lostReport = new LostReport(101, "Laptop LOQ",kategori , "Gedung Desar", "03-12-2026", "03-12-2026", "Laptop berwarna abu-abu");
+        FoundReport foundReport = new FoundReport(201, "Laptop LOQ", kategori, "Gedung Desar", "03-12-2026", "03-12-2026", "Laptop ditemukan di ruang kelas");
 
     System.out.println("\nDetail Laporan: ");
     System.out.println(lostReport.getReportDetails());
+    System.out.println(foundReport.getReportDetails());
 
     System.out.println("\nProgram berhasil dijalankan!");
 }
