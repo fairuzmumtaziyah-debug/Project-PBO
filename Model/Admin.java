@@ -16,4 +16,18 @@ public class Admin implements Verifiable {
     public String getName() {
         return name;
     }
+
+    @Override
+    public void verifyClaim(Claim claim, boolean approved) {
+        if (approved) {
+            claim.updateClaimStatus("Disetujui");
+            claim.getFoundReport().updateStatus("Sudah Diklaim");
+        } else {
+            claim.updateClaimStatus("Ditolak");
+        }
+    }
+
+    public void updateStatus(ItemReport report, String status) {
+        report.updateStatus(status);
+    }
 }
