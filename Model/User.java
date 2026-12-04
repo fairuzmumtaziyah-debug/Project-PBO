@@ -8,12 +8,14 @@ public class User {
     private String email;
 
     private ArrayList<ItemReport> reports;
+    private ArrayList<Notifikasi> notifikasiList;
 
     public User(int userId, String name, String email) {
         this.userId = userId;
         this.name = name;
         this.email = email;
         this.reports = new ArrayList<>();
+        this.notifikasiList = new ArrayList<>();
     }
 
     public int getUserId() {
@@ -34,5 +36,14 @@ public class User {
 
     public ArrayList<ItemReport> viewReports() {
         return reports;
+    }
+
+        public void receiveNotifikasi(Notifikasi notifikasi) {
+        notifikasiList.add(notifikasi);
+        notifikasi.sendNotifikasi();
+    }
+
+    public ArrayList<Notifikasi> viewNotifikasi() {
+        return notifikasiList;
     }
 }
