@@ -38,6 +38,30 @@ public class Main {
         System.out.println("\nError: " + e.getMessage());
     }
 
+    //ini yg buat notif y
+        User user = new User(1, "Budi", "budi@mail.com");
+        Admin admin = new Admin(1, "Admin Satu");
+
+        Claim claim = new Claim(1, "04-12-2026", user, foundReport);
+        claim.submitClaim();
+
+        try {
+            catalog.addClaim(claim);
+            admin.verifyClaim(claim, true);
+            System.out.println("Status laporan temuan: " + foundReport.getStatus());
+        } catch (KlaimTidakValidException e) {
+            System.out.println("Error: " + e.getMessage());
+        }
+
+        try {
+            Claim claim2 = new Claim(2, "04-12-2026", user, foundReport);
+            catalog.addClaim(claim2);
+        } catch (KlaimTidakValidException e) {
+            System.out.println("Error: " + e.getMessage());
+        }
+
+        System.out.println("Jumlah notifikasi user: " + user.viewNotifikasi().size());
+
     System.out.println("\nProgram berhasil dijalankan!");
 }
 }
