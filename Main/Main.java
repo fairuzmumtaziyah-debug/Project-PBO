@@ -1,6 +1,8 @@
 package Main;
 
 import Model.*;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Scanner;
 
@@ -9,6 +11,18 @@ public class Main {
     private static final ArrayList<User> users = new ArrayList<>();
 
     private static int userId = 1;
+    private static final ItemCatalog catalog = new ItemCatalog();
+
+    private static final String[] NAMA_KATEGORI = {"Elektronik", "Aksesori", "Dokumen", "Perlengkapan"};
+    private static final KategoriItem[] KATEGORI = new KategoriItem[NAMA_KATEGORI.length];
+
+    private static int reportId = 1;
+
+    static {
+        for (int i = 0; i < NAMA_KATEGORI.length; i++) {
+            KATEGORI[i] = new KategoriItem(i + 1, NAMA_KATEGORI[i]);
+        }
+    }
 
     public static void main(String[] args) {
         System.out.println("=======================================");
@@ -63,19 +77,77 @@ public class Main {
         System.out.println("Akun dibuat. Selamat datang, " + nama + "!");
         return baru;
     }
+    
+    private static String hariIni() {
+        return LocalDate.now().format(DateTimeFormatter.ofPattern("dd-MM-yyyy"));
+    }
+
+    private static KategoriItem pilihKategori() {
+        System.out.println("Kategori:");
+        for (int i = 0; i < NAMA_KATEGORI.length; i++) {
+            System.out.println((i + 1) + ". " + NAMA_KATEGORI[i]);
+        }
+        while (true) {
+            int pilih = bacaAngka("Pilih kategori: ");
+            if (pilih >= 1 && pilih <= KATEGORI.length) {
+                return KATEGORI[pilih - 1];
+            }
+            System.out.println("Kategori tidak ada.");
+        }
+    }
+
     //ini buat bagian jadi user
     private static void menuUser(User user) {
         boolean aktif = true;
         while (aktif) {
             System.out.println("\n--- Menu User: " + user.getName() + " ---");
+            System.out.println("1. Lapor barang hilang");
+            System.out.println("2. Lapor barang temuan");
             System.out.println("0. Kembali");
             int pilih = bacaAngka("Pilih: ");
             switch (pilih) {
+                case 1 -> laporHilang(user);
+                case 2 -> laporTemuan(user);
                 case 0 -> aktif = false;
                 default -> System.out.println("Pilihan tidak valid.");
             }
         }
     }
+     
+    private static void laporHilang(User user) {
+        String nama = bacaTeks("Nama barang: ");
+        KategoriItem kategori = pilihKategori();
+        String lokasi = bacaTeks("Lokasi terakhir terlihat: ");
+        String deskripsi = bacaTeks("Deskripsi: ");
+
+        LostReport laporan = new LostReport(reportId, nama, kategori, lokasi, hariIni(), hariIni(), deskripsi);
+        try {
+            catalog.addLostReport(laporan);
+            reportId++;
+            user.submitReport(laporan);
+            System.out.println("Laporan hilang berhasil dibuat (ID: " + laporan.getReportId() + ").");
+        } catch (DataTidakLengkapException e) {
+            System.out.println("Error: " + e.getMessage());
+        }
+    }
+    
+    private static void laporTemuan(User user) {
+        String nama = bacaTeks("Nama barang: ");
+        KategoriItem kategori = pilihKategori();
+        String lokasi = bacaTeks("Lokasi ditemukan: ");
+        String simpan = bacaTeks("Barang disimpan di mana: ");
+
+        FoundReport laporan = new FoundReport(reportId, nama, kategori, lokasi, hariIni(), hariIni(), simpan);
+        try {
+            catalog.addFoundReport(laporan);
+            reportId++;
+            user.submitReport(laporan);
+            System.out.println("Laporan temuan berhasil dibuat (ID: " + laporan.getReportId() + ").");
+        } catch (DataTidakLengkapException e) {
+            System.out.println("Error: " + e.getMessage());
+        }
+    }
+
     //ini buat bagian jadi admin ya zi
     private static void menuAdmin() {
         boolean aktif = true;
