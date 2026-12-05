@@ -13,6 +13,7 @@ public class Main {
 
     private static int userId = 1;
     private static final ItemCatalog catalog = new ItemCatalog();
+    private static final Admin admin = new Admin(1, "Admin");
 
     private static final String[] NAMA_KATEGORI = {"Elektronik", "Aksesori", "Dokumen", "Perlengkapan"};
     private static final KategoriItem[] KATEGORI = new KategoriItem[NAMA_KATEGORI.length];
@@ -185,10 +186,12 @@ public class Main {
         while (aktif) {
             System.out.println("\n--- Menu Admin ---");
             System.out.println("1. Lihat klaim yang menunggu");
+            System.out.println("2. Verifikasi klaim");
             System.out.println("0. Kembali");
             int pilih = bacaAngka("Pilih: ");
             switch (pilih) {
                 case 1 -> tampilkanKlaimMenunggu();
+                case 2 -> verifikasiKlaim();      
                 case 0 -> aktif = false;
                 default -> System.out.println("Pilihan tidak valid.");
             }
@@ -243,5 +246,33 @@ public class Main {
             System.out.println("Tidak ada klaim yang menunggu.");
         }
         return ada;
+    }
+
+    private static void verifikasiKlaim() {
+        if (!tampilkanKlaimMenunggu()) {
+            return;
+        }
+        int id = bacaAngka("ID klaim: ");
+        Claim target = null;
+        for (Claim c : catalog.getClaims()) {
+            if (c.getClaimId() == id) {
+                target = c;
+            }
+        }
+        if (target == null) {
+            System.out.println("ID klaim tidak ditemukan.");
+            return;
+        }
+
+        String jawab = bacaTeks("Setujui klaim ini? (ya/tidak): ");
+        if (!jawab.equalsIgnoreCase("y") && !jawab.equalsIgnoreCase("n")) {
+            System.out.println("Dibatalkan, jawab harus ya atau tidak.");
+            return;
+        }
+        try {
+            admin.verifyClaim(target, jawab.equalsIgnoreCase("y"));
+        } catch (KlaimTidakValidException e) {
+            System.out.println("Error: " + e.getMessage());
+        }
     }
 }
