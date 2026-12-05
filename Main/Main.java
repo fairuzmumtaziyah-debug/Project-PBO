@@ -109,6 +109,7 @@ public class Main {
             System.out.println("3. Lihat katalog");
             System.out.println("4. Ajukan klaim");
             System.out.println("5. Status laporan dan klaim saya");
+            System.out.println("6. Notifikasi saya");
             System.out.println("0. Kembali");
             int pilih = bacaAngka("Pilih: ");
             switch (pilih) {
@@ -117,6 +118,7 @@ public class Main {
                 case 3 -> lihatKatalog();
                 case 4 -> ajukanKlaim(user);
                 case 5 -> lihatStatus(user);
+                case 6 -> lihatNotifikasi(user);
                 case 0 -> aktif = false;
                 default -> System.out.println("Pilihan tidak valid.");
             }
@@ -298,6 +300,16 @@ public class Main {
         }
         if (!ada) {
             System.out.println("(belum ada)");
+        }
+    }
+    
+    private static void lihatNotifikasi(User user) {
+        System.out.println("\n== Notifikasi Saya ==");
+        if (user.viewNotifikasi().isEmpty()) {
+            System.out.println("(belum ada)");
+        }
+        for (Notifikasi n : user.viewNotifikasi()) {
+            System.out.println("[" + n.getDate() + "] " + n.getPesan());
         }
     }
 }
