@@ -108,6 +108,7 @@ public class Main {
             System.out.println("2. Lapor barang temuan");
             System.out.println("3. Lihat katalog");
             System.out.println("4. Ajukan klaim");
+            System.out.println("5. Status laporan dan klaim saya");
             System.out.println("0. Kembali");
             int pilih = bacaAngka("Pilih: ");
             switch (pilih) {
@@ -115,6 +116,7 @@ public class Main {
                 case 2 -> laporTemuan(user);
                 case 3 -> lihatKatalog();
                 case 4 -> ajukanKlaim(user);
+                case 5 -> lihatStatus(user);
                 case 0 -> aktif = false;
                 default -> System.out.println("Pilihan tidak valid.");
             }
@@ -273,6 +275,29 @@ public class Main {
             admin.verifyClaim(target, jawab.equalsIgnoreCase("y"));
         } catch (KlaimTidakValidException e) {
             System.out.println("Error: " + e.getMessage());
+        }
+    }
+    
+    private static void lihatStatus(User user) {
+        System.out.println("\n== Laporan Saya ==");
+        if (user.viewReports().isEmpty()) {
+            System.out.println("(belum ada)");
+        }
+        for (ItemReport r : user.viewReports()) {
+            System.out.println("[" + r.getReportId() + "] " + r.getNamaItem() + " | Status: " + r.getStatus());
+        }
+
+        System.out.println("\n== Klaim Saya ==");
+        boolean ada = false;
+        for (Claim c : catalog.getClaims()) {
+            if (c.getUser() == user) {
+                ada = true;
+                System.out.println("[" + c.getClaimId() + "] " + c.getFoundReport().getNamaItem()
+                        + " | Tanggal: " + c.getClaimDate() + " | Status: " + c.getClaimStatus());
+            }
+        }
+        if (!ada) {
+            System.out.println("(belum ada)");
         }
     }
 }
