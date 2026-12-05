@@ -184,9 +184,11 @@ public class Main {
         boolean aktif = true;
         while (aktif) {
             System.out.println("\n--- Menu Admin ---");
+            System.out.println("1. Lihat klaim yang menunggu");
             System.out.println("0. Kembali");
             int pilih = bacaAngka("Pilih: ");
             switch (pilih) {
+                case 1 -> tampilkanKlaimMenunggu();
                 case 0 -> aktif = false;
                 default -> System.out.println("Pilihan tidak valid.");
             }
@@ -225,5 +227,21 @@ public class Main {
         } catch (KlaimTidakValidException e) {
             System.out.println("Error: " + e.getMessage());
         }
+    }
+    
+    private static boolean tampilkanKlaimMenunggu() {
+        boolean ada = false;
+        for (Claim c : catalog.getClaims()) {
+            if (c.getClaimStatus().equals("Menunggu")) {
+                ada = true;
+                System.out.println("[" + c.getClaimId() + "] " + c.getUser().getName()
+                        + " mengklaim " + c.getFoundReport().getNamaItem()
+                        + " | Tanggal: " + c.getClaimDate());
+            }
+        }
+        if (!ada) {
+            System.out.println("Tidak ada klaim yang menunggu.");
+        }
+        return ada;
     }
 }
