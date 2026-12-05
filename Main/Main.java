@@ -18,6 +18,7 @@ public class Main {
     private static final KategoriItem[] KATEGORI = new KategoriItem[NAMA_KATEGORI.length];
 
     private static int reportId = 1;
+    private static int claimId = 1;
 
     static {
         for (int i = 0; i < NAMA_KATEGORI.length; i++) {
@@ -105,12 +106,14 @@ public class Main {
             System.out.println("1. Lapor barang hilang");
             System.out.println("2. Lapor barang temuan");
             System.out.println("3. Lihat katalog");
+            System.out.println("4. Ajukan klaim");
             System.out.println("0. Kembali");
             int pilih = bacaAngka("Pilih: ");
             switch (pilih) {
                 case 1 -> laporHilang(user);
                 case 2 -> laporTemuan(user);
                 case 3 -> lihatKatalog();
+                case 4 -> ajukanKlaim(user);
                 case 0 -> aktif = false;
                 default -> System.out.println("Pilihan tidak valid.");
             }
@@ -187,6 +190,40 @@ public class Main {
                 case 0 -> aktif = false;
                 default -> System.out.println("Pilihan tidak valid.");
             }
+        }
+    }
+
+    
+    private static void ajukanKlaim(User user) {
+        if (catalog.getFoundReports().isEmpty()) {
+            System.out.println("Belum ada barang temuan yang bisa diklaim.");
+            return;
+        }
+        System.out.println("\nBarang temuan:");
+        for (FoundReport f : catalog.getFoundReports()) {
+            System.out.println("[" + f.getReportId() + "] " + f.getNamaItem() + " | Status: " + f.getStatus());
+        }
+
+        int id = bacaAngka("ID barang temuan yang diklaim: ");
+        FoundReport target = null;
+        for (FoundReport f : catalog.getFoundReports()) {
+            if (f.getReportId() == id) {
+                target = f;
+            }
+        }
+        if (target == null) {
+            System.out.println("ID tidak ditemukan.");
+            return;
+        }
+
+        Claim claim = new Claim(claimId, hariIni(), user, target);
+        claim.submitClaim();
+        try {
+            catalog.addClaim(claim);
+            claimId++;
+            System.out.println("Klaim berhasil diajukan (ID klaim: " + claim.getClaimId() + "). Menunggu verifikasi admin.");
+        } catch (KlaimTidakValidException e) {
+            System.out.println("Error: " + e.getMessage());
         }
     }
 }
