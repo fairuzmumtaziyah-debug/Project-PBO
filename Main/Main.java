@@ -269,7 +269,7 @@ public class Main {
         }
 
         String jawab = bacaTeks("Setujui klaim ini? (ya/tidak): ");
-        if (!jawab.equalsIgnoreCase("y") && !jawab.equalsIgnoreCase("n")) {
+        if (!jawab.equalsIgnoreCase("ya") && !jawab.equalsIgnoreCase("tidak")) {
             System.out.println("Dibatalkan, jawab harus ya atau tidak.");
             return;
         }
