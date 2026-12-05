@@ -104,11 +104,13 @@ public class Main {
             System.out.println("\n--- Menu User: " + user.getName() + " ---");
             System.out.println("1. Lapor barang hilang");
             System.out.println("2. Lapor barang temuan");
+            System.out.println("3. Lihat katalog");
             System.out.println("0. Kembali");
             int pilih = bacaAngka("Pilih: ");
             switch (pilih) {
                 case 1 -> laporHilang(user);
                 case 2 -> laporTemuan(user);
+                case 3 -> lihatKatalog();
                 case 0 -> aktif = false;
                 default -> System.out.println("Pilihan tidak valid.");
             }
@@ -153,6 +155,24 @@ public class Main {
             System.out.println("Laporan temuan berhasil dibuat (ID: " + laporan.getReportId() + ").");
         } catch (DataTidakLengkapException e) {
             System.out.println("Error: " + e.getMessage());
+        }
+    }
+    
+    private static void lihatKatalog() {
+        System.out.println("\n== Barang Hilang ==");
+        if (catalog.getLostReports().isEmpty()) {
+            System.out.println("(belum ada)");
+        }
+        for (LostReport l : catalog.getLostReports()) {
+            System.out.println("[" + l.getReportId() + "] " + l.getReportDetails() + " | Status: " + l.getStatus());
+        }
+
+        System.out.println("\n== Barang Ditemukan ==");
+        if (catalog.getFoundReports().isEmpty()) {
+            System.out.println("(belum ada)");
+        }
+        for (FoundReport f : catalog.getFoundReports()) {
+            System.out.println("[" + f.getReportId() + "] " + f.getReportDetails() + " | Status: " + f.getStatus());
         }
     }
 
