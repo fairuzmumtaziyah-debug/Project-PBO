@@ -4,6 +4,7 @@ import Model.*;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Scanner;
 
 public class Main {
@@ -126,6 +127,13 @@ public class Main {
             reportId++;
             user.submitReport(laporan);
             System.out.println("Laporan hilang berhasil dibuat (ID: " + laporan.getReportId() + ").");
+            List<FoundReport> cocok = catalog.cariKecocokan(laporan);
+            if (!cocok.isEmpty()) {
+                System.out.println("Ada " + cocok.size() + " barang temuan yang mungkin cocok:");
+                for (FoundReport f : cocok) {
+                    System.out.println("  [" + f.getReportId() + "] " + f.getReportDetails());
+                }
+            }
         } catch (DataTidakLengkapException e) {
             System.out.println("Error: " + e.getMessage());
         }
