@@ -154,8 +154,9 @@ public class Main {
         KategoriItem kategori = pilihKategori();
         String lokasi = bacaTeks("Lokasi ditemukan: ");
         String simpan = bacaTeks("Barang disimpan di mana: ");
+        String deskripsi = bacaTeks("Deskripsi: ");
 
-        FoundReport laporan = new FoundReport(reportId, nama, kategori, lokasi, hariIni(), hariIni(), simpan);
+        FoundReport laporan = new FoundReport(reportId, nama, kategori, lokasi, hariIni(), hariIni(), simpan, deskripsi);
         try {
             catalog.addFoundReport(laporan);
             reportId++;
@@ -174,14 +175,6 @@ public class Main {
         for (LostReport l : catalog.getLostReports()) {
             System.out.println("[" + l.getReportId() + "] " + l.getReportDetails() + " | Status: " + l.getStatus());
         }
-
-        System.out.println("\n== Barang Ditemukan ==");
-        if (catalog.getFoundReports().isEmpty()) {
-            System.out.println("(belum ada)");
-        }
-        for (FoundReport f : catalog.getFoundReports()) {
-            System.out.println("[" + f.getReportId() + "] " + f.getReportDetails() + " | Status: " + f.getStatus());
-        }
     }
 
     //ini buat bagian jadi admin ya zi
@@ -191,11 +184,13 @@ public class Main {
             System.out.println("\n--- Menu Admin ---");
             System.out.println("1. Lihat klaim yang menunggu");
             System.out.println("2. Verifikasi klaim");
+            System.out.println("3. Lihat daftar laporan hilang dan temuan");
             System.out.println("0. Kembali");
             int pilih = bacaAngka("Pilih: ");
             switch (pilih) {
                 case 1 -> tampilkanKlaimMenunggu();
-                case 2 -> verifikasiKlaim();      
+                case 2 -> verifikasiKlaim();  
+                case 3 -> lihatDaftar();
                 case 0 -> aktif = false;
                 default -> System.out.println("Pilihan tidak valid.");
             }
@@ -252,6 +247,24 @@ public class Main {
         return ada;
     }
 
+    private static void lihatDaftar() {
+        System.out.println("\n== Barang Hilang ==");
+        if (catalog.getLostReports().isEmpty()) {
+            System.out.println("(belum ada)");
+        }
+        for (LostReport l : catalog.getLostReports()) {
+            System.out.println("[" + l.getReportId() + "] " + l.getReportDetails() + " | Status: " + l.getStatus());
+        }
+
+        System.out.println("\n== Barang Ditemukan ==");
+        if (catalog.getFoundReports().isEmpty()) {
+            System.out.println("(belum ada)");
+        }
+        for (FoundReport f : catalog.getFoundReports()) {
+            System.out.println("[" + f.getReportId() + "] " + f.getReportDetails() + " | Status: " + f.getStatus());
+        }
+    }
+
     private static void verifikasiKlaim() {
         if (!tampilkanKlaimMenunggu()) {
             return;
@@ -274,7 +287,7 @@ public class Main {
             return;
         }
         try {
-            admin.verifyClaim(target, jawab.equalsIgnoreCase("y"));
+            admin.verifyClaim(target, jawab.equalsIgnoreCase("ya"));
         } catch (KlaimTidakValidException e) {
             System.out.println("Error: " + e.getMessage());
         }
