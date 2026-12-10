@@ -31,6 +31,7 @@ public class User {
     }
 
     public void submitReport(ItemReport report) {
+        report.setPelapor(this);
         reports.add(report);
     }
 

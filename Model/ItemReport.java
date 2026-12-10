@@ -7,6 +7,7 @@ public abstract class ItemReport {
     private String location;
     private String date;
     private String status;
+    private User pelapor;
 
     public ItemReport(int reportId, String namaItem, KategoriItem kategori, String location, String date) {
         this.reportId = reportId;
@@ -15,6 +16,10 @@ public abstract class ItemReport {
         this.location = location;
         this.date = date;
         this.status = "Menunggu";
+    }
+
+    public User getPelapor() {
+        return pelapor;
     }
 
     public int getReportId() {
@@ -39,6 +44,10 @@ public abstract class ItemReport {
 
     public String getStatus() {
         return status;
+    }
+
+    public void setPelapor(User pelapor) {
+        this.pelapor = pelapor;
     }
 
     public void updateStatus(String status) {
