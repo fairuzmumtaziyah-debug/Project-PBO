@@ -63,23 +63,40 @@ public class Main {
         return input.nextLine().trim();
     }
     //ini buat login yg di awalawal entuh
+    
     private static User login() {
         String nama = bacaTeks("Nama: ");
+
         while (nama.isBlank()) {
             nama = bacaTeks("Nama tidak boleh kosong. Nama: ");
         }
+
         for (User u : users) {
             if (u.getName().equalsIgnoreCase(nama)) {
                 System.out.println("Selamat datang kembali, " + u.getName() + "!");
                 return u;
             }
         }
-        String email = bacaTeks("Email: ");
+
+        String email;
+        while (true) {
+            email = bacaTeks("Email: ");
+
+            if (email.matches("^[A-Za-z0-9._%+-]+@gmail\\.com$")) {
+                break;
+            } else {
+                System.out.println("Email tidak valid!");
+                System.out.println("Gunakan format email @gmail.com");
+            }
+        }
+
         User baru = new User(userId++, nama, email);
         users.add(baru);
-        System.out.println("Akun dibuat. Selamat datang, " + nama + "!");
+
+        System.out.println("Akun berhasil dibuat. Selamat datang, " + nama + "!");
         return baru;
     }
+
     
     private static String hariIni() {
         return LocalDate.now().format(DateTimeFormatter.ofPattern("dd-MM-yyyy"));
@@ -253,7 +270,8 @@ public class Main {
             System.out.println("(belum ada)");
         }
         for (LostReport l : catalog.getLostReports()) {
-            System.out.println("[" + l.getReportId() + "] " + l.getReportDetails() + " | Status: " + l.getStatus());
+            String namaUser = l.getPelapor() != null ? l.getPelapor().getName() : "Tidak diketahui";
+            System.out.println("[" + l.getReportId() + "] " + l.getReportDetails() + " | Status: " + l.getStatus() + " | Pelapor: " + namaUser);
         }
 
         System.out.println("\n== Barang Ditemukan ==");
@@ -261,7 +279,8 @@ public class Main {
             System.out.println("(belum ada)");
         }
         for (FoundReport f : catalog.getFoundReports()) {
-            System.out.println("[" + f.getReportId() + "] " + f.getReportDetails() + " | Status: " + f.getStatus());
+            String namaUser = f.getPelapor() != null ? f.getPelapor().getName() : "Tidak diketahui";
+            System.out.println("[" + f.getReportId() + "] " + f.getReportDetails() + " | Status: " + f.getStatus() + " | Pelapor: " + namaUser);
         }
     }
 
