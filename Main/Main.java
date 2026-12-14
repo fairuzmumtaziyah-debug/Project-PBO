@@ -1,31 +1,14 @@
 package Main;
 
+import Controller.AppController;
 import Model.*;
-import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
 
 public class Main {
     private static final Scanner input = new Scanner(System.in);
-    private static final ArrayList<User> users = new ArrayList<>();
-
-    private static int userId = 1;
-    private static final ItemCatalog catalog = new ItemCatalog();
-    private static final Admin admin = new Admin(1, "Admin");
-
-    private static final String[] NAMA_KATEGORI = {"Elektronik", "Aksesori", "Dokumen", "Perlengkapan"};
-    private static final KategoriItem[] KATEGORI = new KategoriItem[NAMA_KATEGORI.length];
-
-    private static int reportId = 1;
-    private static int claimId = 1;
-
-    static {
-        for (int i = 0; i < NAMA_KATEGORI.length; i++) {
-            KATEGORI[i] = new KategoriItem(i + 1, NAMA_KATEGORI[i]);
-        }
-    }
+    private static final AppController app = new AppController();
+    private static final ItemCatalog catalog = app.getCatalog();
 
     public static void main(String[] args) {
         System.out.println("=======================================");
@@ -47,6 +30,7 @@ public class Main {
         }
         System.out.println("Terima kasih!");
     }
+
     private static int bacaAngka(String prompt) {
         while (true) {
             System.out.print(prompt);
@@ -62,44 +46,39 @@ public class Main {
         System.out.print(prompt);
         return input.nextLine().trim();
     }
-    //ini buat login yg di awalawal entuh
+
+    // ini buat login yg di awal-awal entuh
     private static User login() {
         String nama = bacaTeks("Nama: ");
         while (nama.isBlank()) {
             nama = bacaTeks("Nama tidak boleh kosong. Nama: ");
         }
-        for (User u : users) {
-            if (u.getName().equalsIgnoreCase(nama)) {
-                System.out.println("Selamat datang kembali, " + u.getName() + "!");
-                return u;
-            }
+        User ada = app.cariUser(nama);
+        if (ada != null) {
+            System.out.println("Selamat datang kembali, " + ada.getName() + "!");
+            return ada;
         }
         String email = bacaTeks("Email: ");
-        User baru = new User(userId++, nama, email);
-        users.add(baru);
+        User baru = app.buatUser(nama, email);
         System.out.println("Akun dibuat. Selamat datang, " + nama + "!");
         return baru;
-    }
-    
-    private static String hariIni() {
-        return LocalDate.now().format(DateTimeFormatter.ofPattern("dd-MM-yyyy"));
     }
 
     private static KategoriItem pilihKategori() {
         System.out.println("Kategori:");
-        for (int i = 0; i < NAMA_KATEGORI.length; i++) {
-            System.out.println((i + 1) + ". " + NAMA_KATEGORI[i]);
+        for (int i = 0; i < AppController.NAMA_KATEGORI.length; i++) {
+            System.out.println((i + 1) + ". " + AppController.NAMA_KATEGORI[i]);
         }
         while (true) {
             int pilih = bacaAngka("Pilih kategori: ");
-            if (pilih >= 1 && pilih <= KATEGORI.length) {
-                return KATEGORI[pilih - 1];
+            if (pilih >= 1 && pilih <= app.getKategori().length) {
+                return app.getKategori()[pilih - 1];
             }
             System.out.println("Kategori tidak ada.");
         }
     }
 
-    //ini buat bagian jadi user
+    // ini buat bagian jadi user
     private static void menuUser(User user) {
         boolean aktif = true;
         while (aktif) {
@@ -124,31 +103,28 @@ public class Main {
             }
         }
     }
-     
+
     private static void laporHilang(User user) {
         String nama = bacaTeks("Nama barang: ");
         KategoriItem kategori = pilihKategori();
         String lokasi = bacaTeks("Lokasi terakhir terlihat: ");
         String deskripsi = bacaTeks("Deskripsi: ");
 
-        LostReport laporan = new LostReport(reportId, nama, kategori, lokasi, hariIni(), hariIni(), deskripsi);
         try {
-            catalog.addLostReport(laporan);
-            reportId++;
-            user.submitReport(laporan);
+            LostReport laporan = app.laporHilang(user, nama, kategori, lokasi, deskripsi);
             System.out.println("Laporan hilang berhasil dibuat (ID: " + laporan.getReportId() + ").");
             List<FoundReport> cocok = catalog.cariKecocokan(laporan);
             if (!cocok.isEmpty()) {
                 System.out.println("Ada " + cocok.size() + " barang temuan yang mungkin cocok:");
                 for (FoundReport f : cocok) {
-                    System.out.println("  [" + f.getReportId() + "] " + f.getReportDetails());
+                    System.out.println("  [" + f.getReportId() + "] " + f.getPublicDetails());
                 }
             }
         } catch (DataTidakLengkapException e) {
             System.out.println("Error: " + e.getMessage());
         }
     }
-    
+
     private static void laporTemuan(User user) {
         String nama = bacaTeks("Nama barang: ");
         KategoriItem kategori = pilihKategori();
@@ -156,17 +132,14 @@ public class Main {
         String simpan = bacaTeks("Barang disimpan di mana: ");
         String deskripsi = bacaTeks("Deskripsi: ");
 
-        FoundReport laporan = new FoundReport(reportId, nama, kategori, lokasi, hariIni(), hariIni(), simpan, deskripsi);
         try {
-            catalog.addFoundReport(laporan);
-            reportId++;
-            user.submitReport(laporan);
+            FoundReport laporan = app.laporTemuan(user, nama, kategori, lokasi, simpan, deskripsi);
             System.out.println("Laporan temuan berhasil dibuat (ID: " + laporan.getReportId() + ").");
         } catch (DataTidakLengkapException e) {
             System.out.println("Error: " + e.getMessage());
         }
     }
-    
+
     private static void lihatKatalog() {
         System.out.println("\n== Barang Hilang ==");
         if (catalog.getLostReports().isEmpty()) {
@@ -175,9 +148,17 @@ public class Main {
         for (LostReport l : catalog.getLostReports()) {
             System.out.println("[" + l.getReportId() + "] " + l.getReportDetails() + " | Status: " + l.getStatus());
         }
+
+        System.out.println("\n== Barang Ditemukan ==");
+        if (catalog.getFoundReports().isEmpty()) {
+            System.out.println("(belum ada)");
+        }
+        for (FoundReport f : catalog.getFoundReports()) {
+            System.out.println("[" + f.getReportId() + "] " + f.getPublicDetails() + " | Status: " + f.getStatus());
+        }
     }
 
-    //ini buat bagian jadi admin ya zi
+    // ini buat bagian jadi admin ya zi
     private static void menuAdmin() {
         boolean aktif = true;
         while (aktif) {
@@ -189,7 +170,7 @@ public class Main {
             int pilih = bacaAngka("Pilih: ");
             switch (pilih) {
                 case 1 -> tampilkanKlaimMenunggu();
-                case 2 -> verifikasiKlaim();  
+                case 2 -> verifikasiKlaim();
                 case 3 -> lihatDaftar();
                 case 0 -> aktif = false;
                 default -> System.out.println("Pilihan tidak valid.");
@@ -197,7 +178,6 @@ public class Main {
         }
     }
 
-    
     private static void ajukanKlaim(User user) {
         if (catalog.getFoundReports().isEmpty()) {
             System.out.println("Belum ada barang temuan yang bisa diklaim.");
@@ -205,46 +185,41 @@ public class Main {
         }
         System.out.println("\nBarang temuan:");
         for (FoundReport f : catalog.getFoundReports()) {
-            System.out.println("[" + f.getReportId() + "] " + f.getNamaItem() + " | Status: " + f.getStatus());
+            System.out.println("[" + f.getReportId() + "] " + f.getPublicDetails() + " | Status: " + f.getStatus());
         }
 
         int id = bacaAngka("ID barang temuan yang diklaim: ");
-        FoundReport target = null;
-        for (FoundReport f : catalog.getFoundReports()) {
-            if (f.getReportId() == id) {
-                target = f;
-            }
-        }
+        FoundReport target = app.cariTemuan(id);
         if (target == null) {
             System.out.println("ID tidak ditemukan.");
             return;
         }
 
-        Claim claim = new Claim(claimId, hariIni(), user, target);
-        claim.submitClaim();
         try {
-            catalog.addClaim(claim);
-            claimId++;
+            if (target.getStatus().equals("Sudah Diklaim") || app.sudahPernahKlaim(user, target)) {
+                app.ajukanKlaim(user, target, "");
+                return;
+            }
+            String bukti = bacaTeks("Bukti/ciri-ciri barang: ");
+            Claim claim = app.ajukanKlaim(user, target, bukti);
             System.out.println("Klaim berhasil diajukan (ID klaim: " + claim.getClaimId() + "). Menunggu verifikasi admin.");
         } catch (KlaimTidakValidException e) {
             System.out.println("Error: " + e.getMessage());
         }
     }
-    
+
     private static boolean tampilkanKlaimMenunggu() {
-        boolean ada = false;
-        for (Claim c : catalog.getClaims()) {
-            if (c.getClaimStatus().equals("Menunggu")) {
-                ada = true;
-                System.out.println("[" + c.getClaimId() + "] " + c.getUser().getName()
-                        + " mengklaim " + c.getFoundReport().getNamaItem()
-                        + " | Tanggal: " + c.getClaimDate());
-            }
+        List<Claim> menunggu = app.klaimMenunggu();
+        for (Claim c : menunggu) {
+            System.out.println("[" + c.getClaimId() + "] " + c.getUser().getName()
+                    + " mengklaim " + c.getFoundReport().getNamaItem()
+                    + " | Tanggal: " + c.getClaimDate()
+                    + " | Bukti: " + c.getBuktiKepemilikan());
         }
-        if (!ada) {
+        if (menunggu.isEmpty()) {
             System.out.println("Tidak ada klaim yang menunggu.");
         }
-        return ada;
+        return !menunggu.isEmpty();
     }
 
     private static void lihatDaftar() {
@@ -270,16 +245,14 @@ public class Main {
             return;
         }
         int id = bacaAngka("ID klaim: ");
-        Claim target = null;
-        for (Claim c : catalog.getClaims()) {
-            if (c.getClaimId() == id) {
-                target = c;
-            }
-        }
+        Claim target = app.cariKlaim(id);
         if (target == null) {
             System.out.println("ID klaim tidak ditemukan.");
             return;
         }
+
+        System.out.println("Detail asli : " + target.getFoundReport().getReportDetails());
+        System.out.println("Bukti klaim : " + target.getBuktiKepemilikan());
 
         String jawab = bacaTeks("Setujui klaim ini? (ya/tidak): ");
         if (!jawab.equalsIgnoreCase("ya") && !jawab.equalsIgnoreCase("tidak")) {
@@ -287,12 +260,12 @@ public class Main {
             return;
         }
         try {
-            admin.verifyClaim(target, jawab.equalsIgnoreCase("ya"));
+            app.verifikasiKlaim(target, jawab.equalsIgnoreCase("ya"));
         } catch (KlaimTidakValidException e) {
             System.out.println("Error: " + e.getMessage());
         }
     }
-    
+
     private static void lihatStatus(User user) {
         System.out.println("\n== Laporan Saya ==");
         if (user.viewReports().isEmpty()) {
@@ -303,19 +276,17 @@ public class Main {
         }
 
         System.out.println("\n== Klaim Saya ==");
-        boolean ada = false;
-        for (Claim c : catalog.getClaims()) {
-            if (c.getUser() == user) {
-                ada = true;
-                System.out.println("[" + c.getClaimId() + "] " + c.getFoundReport().getNamaItem()
-                        + " | Tanggal: " + c.getClaimDate() + " | Status: " + c.getClaimStatus());
-            }
-        }
-        if (!ada) {
+        List<Claim> klaim = app.klaimUser(user);
+        if (klaim.isEmpty()) {
             System.out.println("(belum ada)");
         }
+        for (Claim c : klaim) {
+            System.out.println("[" + c.getClaimId() + "] " + c.getFoundReport().getNamaItem()
+                    + " | Bukti: " + c.getBuktiKepemilikan()
+                    + " | Tanggal: " + c.getClaimDate() + " | Status: " + c.getClaimStatus());
+        }
     }
-    
+
     private static void lihatNotifikasi(User user) {
         System.out.println("\n== Notifikasi Saya ==");
         if (user.viewNotifikasi().isEmpty()) {

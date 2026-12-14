@@ -26,6 +26,9 @@ public class Admin implements Verifiable {
         if (!claim.getClaimStatus().equals("Menunggu")) {
             throw new KlaimTidakValidException("Klaim ini sudah diproses.");
         }
+        if (approved && claim.getFoundReport().getStatus().equals("Sudah Diklaim")) {
+            throw new KlaimTidakValidException("Barang ini sudah diklaim.");
+        }
 
         String namaBarang = claim.getFoundReport().getNamaItem();
         String pesan;

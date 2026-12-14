@@ -27,4 +27,8 @@ public class FoundReport extends ItemReport {
     public String getReportDetails() {
         return "Barang Ditemukan: " + getNamaItem() + ", Lokasi: " + getLocation() + ", Tanggal Ditemukan: " + foundDate + ", Disimpan di: " + storageLocation + ", Deskripsi: " + description;
     }
+
+    public String getPublicDetails() {
+        return "Barang Ditemukan: " + getNamaItem() + ", Kategori: " + getKategori().getKategoriNama() + ", Tanggal Ditemukan: " + foundDate;
+    }
 }

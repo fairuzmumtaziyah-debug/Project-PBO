@@ -28,7 +28,30 @@ public class ItemCatalog {
         if (claim.getFoundReport().getStatus().equals("Sudah Diklaim")) {
             throw new KlaimTidakValidException("Barang ini sudah diklaim.");
         }
+        if (sudahPernahKlaim(claim.getUser(), claim.getFoundReport())) {
+            throw new KlaimTidakValidException("Anda sudah pernah mengajukan klaim untuk barang ini.");
+        }
+        if (claim.getBuktiKepemilikan() == null || claim.getBuktiKepemilikan().isBlank()) {
+            throw new KlaimTidakValidException("Bukti atau ciri-ciri barang wajib diisi.");
+        }
         claims.add(claim);
+    }
+
+    public boolean sudahPernahKlaim(User user, FoundReport foundReport) {
+        if (user == null || foundReport == null) {
+            return false;
+        }
+        for (Claim existing : claims) {
+            boolean userSama = existing.getUser() == user
+                    || (existing.getUser() != null && existing.getUser().getUserId() == user.getUserId());
+            boolean barangSama = existing.getFoundReport() == foundReport
+                    || (existing.getFoundReport() != null
+                        && existing.getFoundReport().getReportId() == foundReport.getReportId());
+            if (userSama && barangSama) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private void validasi(ItemReport report) throws DataTidakLengkapException {

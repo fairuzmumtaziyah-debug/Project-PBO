@@ -6,12 +6,18 @@ public class Claim {
     private String claimStatus;
     private User user;
     private FoundReport foundReport;
+    private String buktiKepemilikan;
 
     public Claim(int claimId, String claimDate, User user, FoundReport foundReport) {
+        this(claimId, claimDate, user, foundReport, "");
+    }
+
+    public Claim(int claimId, String claimDate, User user, FoundReport foundReport, String buktiKepemilikan) {
         this.claimId = claimId;
         this.claimDate = claimDate;
         this.user = user;
         this.foundReport = foundReport;
+        this.buktiKepemilikan = buktiKepemilikan;
         this.claimStatus = "Menunggu";
     }
 
@@ -33,6 +39,10 @@ public class Claim {
 
     public FoundReport getFoundReport() {
         return foundReport;
+    }
+
+    public String getBuktiKepemilikan() {
+        return buktiKepemilikan;
     }
 
     public void submitClaim() {
